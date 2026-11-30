@@ -32,6 +32,8 @@ button:disabled{opacity:.5}
 .good{color:var(--good)}.bad{color:var(--bad)}.neu{color:var(--neutral)}
 .cnt{display:block;font-size:.75rem;font-weight:400;color:var(--mute)}
 .scroll{overflow-x:auto}
+td.hl{box-shadow:inset 0 0 0 2px var(--accent);border-radius:6px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.grid button.last{outline:2px solid var(--accent);outline-offset:-2px}
 table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
 th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
@@ -117,6 +119,8 @@ const copy=o=>JSON.parse(JSON.stringify(o));
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const csvq=t=>{t=String(t);if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
 function fmtDate(d){const p=(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:(d||'')}
+const cmp=(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'});
+function sortAll(){S.players.sort(cmp);S.games.forEach(g=>g.players.sort(cmp))}
 function load(){try{const d=localStorage.getItem('bbstats');if(d){const p=JSON.parse(d);if(p&&p.players)S=Object.assign(S,p)}}catch(e){}}
 function save(){try{localStorage.setItem('bbstats',JSON.stringify(S))}catch(e){}}
 const cur=()=>({players:S.players,stats:S.stats,opp:S.game.opp||'',date:S.game.date||'',notes:S.game.notes||''});
@@ -138,7 +142,7 @@ function twice(key,btn,msg,fn){
 function addPlayer(){
   const n=$('name').value.trim();if(!n)return;
   const id='p'+Date.now()+Math.floor(Math.random()*999);
-  S.players.push({id,name:n});S.stats[id]=blank();S.sel=id;$('name').value='';save();render();
+  S.players.push({id,name:n});sortAll();S.stats[id]=blank();S.sel=id;$('name').value='';save();render();
 }
 function apply(pid,key,sign){
   const a=ACTIONS.find(x=>x[0]===key)[2];
@@ -154,13 +158,15 @@ function removePlayer(id){
 }
 
 /* ---------- tables ---------- */
-function sh(m,a){return '<td>'+m+'-'+a+'<br><small class="muted">'+pct(m,a)+'</small></td>'}
-function row(n,s){
-  return '<tr><td>'+n+'</td><td><b>'+pts(s)+'</b></td>'+sh(s.fgm,s.fga)+sh(s.tpm,s.tpa)+sh(s.ftm,s.fta)+'<td>'+(s.oreb+s.dreb)+'</td><td>'+s.ast+'</td><td>'+s.stl+'</td><td>'+s.blk+'</td><td>'+s.to+'</td><td>'+s.pf+'</td>';
+const HL={m2:'fg',x2:'fg',m3:'tp',x3:'tp',mf:'ft',xf:'ft',oreb:'reb',dreb:'reb',ast:'ast',stl:'stl',blk:'blk',to:'to',pf:'pf'};
+function sh(m,a,on){return '<td'+(on?' class="hl"':'')+'>'+m+'-'+a+'<br><small class="muted">'+pct(m,a)+'</small></td>'}
+function row(n,s,h){
+  const c=(k,v)=>'<td'+(h===k?' class="hl"':'')+'>'+v+'</td>';
+  return '<tr><td>'+n+'</td><td><b>'+pts(s)+'</b></td>'+sh(s.fgm,s.fga,h==='fg')+sh(s.tpm,s.tpa,h==='tp')+sh(s.ftm,s.fta,h==='ft')+c('reb',s.oreb+s.dreb)+c('ast',s.ast)+c('stl',s.stl)+c('blk',s.blk)+c('to',s.to)+c('pf',s.pf);
 }
-function table(g,rm){
+function table(g,rm,hl){
   let h='<thead><tr><th>Player</th><th>PTS</th><th>FG</th><th>3P</th><th>FT</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>PF</th>'+(rm?'<th></th>':'')+'</tr></thead><tbody>';
-  g.players.forEach(p=>{h+=row(esc(p.name),g.stats[p.id])+(rm?'<td><button class="x" data-rm="'+p.id+'" aria-label="Remove">✕</button></td>':'')+'</tr>'});
+  g.players.forEach(p=>{h+=row(esc(p.name),g.stats[p.id],hl&&hl[0]===p.id?hl[1]:null)+(rm?'<td><button class="x" data-rm="'+p.id+'" aria-label="Remove">✕</button></td>':'')+'</tr>'});
   h+='</tbody>';
   if(g.players.length)h+='<tfoot>'+row('Team',tot(g))+(rm?'<td></td>':'')+'</tr></tfoot>';
   return h;
@@ -191,9 +197,37 @@ function fn(base,ext,g){
   const s=g.opp.trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase();
   return base+(s?'-vs-'+s:'')+'-'+(g.date||stamp())+'.'+ext;
 }
+function boxCanvas(g){
+  const P=24,RH=34,HH=36,F='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  const cols=[['PTS',56],['FG',70],['FG%',60],['3P',70],['3P%',60],['FT',70],['FT%',60],['REB',56],['AST',56],['STL',56],['BLK',56],['TO',50],['PF',50]];
+  const m=document.createElement('canvas').getContext('2d');m.font='600 15px '+F;
+  const nameW=Math.min(300,Math.max(150,Math.ceil(Math.max(0,...g.players.map(p=>m.measureText(p.name).width)))+28));
+  const W=P*2+nameW+cols.reduce((a,c)=>a+c[1],0),o=g.opp.trim(),T=tot(g);
+  const rows=g.players.map(p=>[p.name,g.stats[p.id]]).concat([['Team',T]]);
+  const top=P+52,H=top+HH+rows.length*RH+P;
+  const c=document.createElement('canvas');c.width=W*2;c.height=H*2;
+  const x=c.getContext('2d');x.scale(2,2);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='middle';
+  x.fillStyle='#1d1d1b';x.font='700 22px '+F;x.textAlign='left';x.fillText(o?'vs '+o:'Box Score',P,P+12);
+  x.fillStyle='#6b6a66';x.font='400 14px '+F;x.fillText((g.date?fmtDate(g.date)+' · ':'')+'Total '+pts(T)+' pts',P,P+38);
+  x.fillStyle='#f1efe8';x.fillRect(P,top,W-P*2,HH);
+  const cx=[];let xx=P+nameW;cols.forEach(cc=>{cx.push(xx+cc[1]/2);xx+=cc[1]});
+  x.fillStyle='#1d1d1b';x.font='700 13px '+F;x.fillText('Player',P+10,top+HH/2);
+  x.textAlign='center';cols.forEach((cc,i)=>x.fillText(cc[0],cx[i],top+HH/2));
+  rows.forEach(([n,s],r)=>{
+    const y=top+HH+r*RH,team=r===rows.length-1;
+    if(!team&&r%2===1){x.fillStyle='#faf9f6';x.fillRect(P,y,W-P*2,RH)}
+    if(team){x.fillStyle='#1d1d1b';x.fillRect(P,y,W-P*2,2)}
+    x.fillStyle='#1d1d1b';x.font=(team?'700 ':'600 ')+'15px '+F;x.textAlign='left';x.fillText(n,P+10,y+RH/2+1,nameW-20);
+    x.font=(team?'700 ':'400 ')+'15px '+F;x.textAlign='center';
+    [pts(s),s.fgm+'-'+s.fga,pct(s.fgm,s.fga),s.tpm+'-'+s.tpa,pct(s.tpm,s.tpa),s.ftm+'-'+s.fta,pct(s.ftm,s.fta),s.oreb+s.dreb,s.ast,s.stl,s.blk,s.to,s.pf].forEach((t,i)=>{x.fillStyle=(i===2||i===4||i===6)?'#6b6a66':'#1d1d1b';x.fillText(String(t),cx[i],y+RH/2+1)});
+    x.fillStyle='#dcdad3';x.fillRect(P,y+RH-1,W-P*2,1);
+  });
+  return c;
+}
 function mkExport(host,getG){
-  host.innerHTML='<div class="row" style="margin-top:12px"><button class="primary">Export report</button><button>Export stats (CSV)</button><button>Export data (JSON)</button></div><div class="xo"></div><div class="muted xm" style="margin-top:8px;font-size:.85rem"></div>';
-  const [br,bc,bj]=host.querySelectorAll('button'),xo=host.querySelector('.xo'),xm=host.querySelector('.xm');
+  host.innerHTML='<div class="row" style="margin-top:12px"><button class="primary">Export report</button><button>Export stats (CSV)</button><button>Export data (JSON)</button><button>Export box score (JPEG)</button></div><div class="xo"></div><div class="muted xm" style="margin-top:8px;font-size:.85rem"></div>';
+  const [br,bc,bj,bi]=host.querySelectorAll('button'),xo=host.querySelector('.xo'),xm=host.querySelector('.xm');
   const run=async(name,data,alt)=>{
     xm.textContent='';
     if(!DL){
@@ -207,6 +241,16 @@ function mkExport(host,getG){
   };
   br.onclick=()=>{const g=getG();if(g.players.length)run(fn('basketball-report','html',g),reportHtml(g),reportText(g))};
   bc.onclick=()=>{const g=getG();if(g.players.length)run(fn('basketball-stats','csv',g),csvText(g))};
+  bi.onclick=()=>{
+    const g=getG();if(!g.players.length)return;
+    const cv=boxCanvas(g);xm.textContent='';
+    if(!DL){
+      xo.innerHTML='<img alt="Box score" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:8px">';
+      xo.querySelector('img').src=cv.toDataURL('image/jpeg',.92);
+      xm.textContent='File downloads aren’t available in this view. Press and hold (or right-click) the image to save it.';return;
+    }
+    cv.toBlob(b=>{if(b)run(fn('basketball-boxscore','jpg',g),b);else xm.textContent='Couldn’t create the image.'},'image/jpeg',.92);
+  };
   bj.onclick=()=>{const g=getG();if(g.players.length)run(fn('basketball-data','json',g),JSON.stringify({opponent:g.opp.trim(),gameDate:g.date,notes:g.notes||'',exported:stamp(),players:g.players.map(p=>({name:p.name,stats:g.stats[p.id]}))},null,2))};
 }
 
@@ -256,6 +300,7 @@ function renderGames(){
 /* ---------- render ---------- */
 function render(){
   if(armed){clearTimeout(armed.t);armed=null}
+  const LH=S.log.length?S.log[S.log.length-1]:null;
   $('chips').innerHTML='';
   if(!S.players.length)$('chips').innerHTML='<span class="muted">Add your first player above.</span>';
   S.players.forEach(p=>{
@@ -270,13 +315,13 @@ function render(){
   $('btns').innerHTML='';
   ACTIONS.forEach(a=>{
     const b=document.createElement('button');
-    b.className=a[3];b.disabled=!sp;b.style.gridColumn=a[4];b.style.gridRow=a[5];
+    b.className=a[3]+(LH&&LH[0]===S.sel&&LH[1]===a[0]?' last':'');b.disabled=!sp;b.style.gridColumn=a[4];b.style.gridRow=a[5];
     const v=sp?S.stats[sp.id]:null;
     const c={m2:v&&v.fgm-v.tpm,x2:v&&(v.fga-v.fgm)-(v.tpa-v.tpm),m3:v&&v.tpm,x3:v&&v.tpa-v.tpm,mf:v&&v.ftm,xf:v&&v.fta-v.ftm,ast:v&&v.ast,oreb:v&&v.oreb,dreb:v&&v.dreb,stl:v&&v.stl,blk:v&&v.blk,to:v&&v.to,pf:v&&v.pf}[a[0]];
     b.innerHTML=a[1]+'<span class="cnt">'+(sp?c:'–')+'</span>';
     b.onclick=()=>tap(a[0]);$('btns').appendChild(b);
   });
-  $('tbl').innerHTML=table(cur(),true);
+  $('tbl').innerHTML=table(cur(),true,LH&&S.stats[LH[0]]?[LH[0],HL[LH[1]]]:null);
   $('tbl').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>twice('rm'+b.dataset.rm,b,'Remove?',()=>removePlayer(b.dataset.rm)));
   if(!$('vgms').hidden)renderGames();
 }
@@ -304,6 +349,7 @@ $('tload').onclick=()=>{
   const go=()=>{
     S.players=[];S.stats={};S.log=[];
     list.forEach((n,i)=>{const id='p'+Date.now()+'_'+i;S.players.push({id,name:n});S.stats[id]=blank()});
+    sortAll();
     S.sel=S.players.length?S.players[0].id:null;$('tname').value=key;save();render();tmsg('Loaded “'+key+'”.');
   };
   if(S.players.length)twice('load',$('tload'),'Replace? Tap again',go);else go();
@@ -325,7 +371,7 @@ $('opp').oninput=()=>{S.game.opp=$('opp').value;save();title()};
 $('gdate').oninput=()=>{S.game.date=$('gdate').value;save();title()};
 $('notes').oninput=()=>{S.game.notes=$('notes').value;save()};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>view(b.dataset.v));
-load();fillTeams();syncGame();render();
+load();sortAll();fillTeams();syncGame();render();
 mkExport($('xhost'),cur);
 (async()=>{try{DL=window.claude?await window.claude.use('downloads'):null}catch(e){DL=null}})();
 </script>

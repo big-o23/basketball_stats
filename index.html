@@ -9,23 +9,19 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#222221;--text:#f1efe8;--mute:#a09e97;--line:#3a3935;--accent:#ff8a4c;--good:#69db7c;--bad:#ff8787;--neutral:#91a7ff;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#161615;--card:#222221;--text:#f1efe8;--mute:#a09e97;--line:#3a3935;--accent:#ff8a4c;--good:#69db7c;--bad:#ff8787;--neutral:#91a7ff;color-scheme:dark}
 *{box-sizing:border-box}
-[hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:860px;margin:0 auto;padding:10px 12px}
-h1{font-size:1.05rem;margin:0}
-#ttl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+h1{font-size:1.05rem;margin:0}#ttl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 h2{font-size:1rem;margin:0 0 8px;color:var(--mute);font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}#boxcard{margin-bottom:0}#tabs{margin-bottom:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 input,select{flex:1;min-width:140px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:16px}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:10px 12px}
 button:active{transform:scale(.97)}
-button:disabled{opacity:.5}
 .primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .chip{border-radius:999px;padding:6px 14px;flex:none}
 .chip.sel{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-#tabs{margin-bottom:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px}
 .grid button{padding:10px 4px;font-weight:600;font-size:.85rem}
 .good{color:var(--good)}.bad{color:var(--bad)}.neu{color:var(--neutral)}
@@ -38,53 +34,39 @@ tfoot td{font-weight:700}
 .x{padding:2px 8px;color:var(--mute)}
 .muted{color:var(--mute)}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.grow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
 <main>
 <div class="bar"><h1 id="ttl">🏀 Stat Tracker</h1><button id="tm">Game ▾</button></div>
-
 <div class="card" id="teams" hidden>
   <div class="row" style="margin-bottom:8px"><input id="opp" placeholder="Opposition team" maxlength="40" autocomplete="off"><input id="gdate" type="date" style="flex:none;min-width:0"></div>
-  <div class="row" style="margin-bottom:8px"><button class="primary" id="ng2">＋ New game</button><span class="muted" style="align-self:center;font-size:.85rem">Saves this game and starts a fresh one</span></div>
   <div class="row" style="margin-bottom:8px"><input id="tname" placeholder="Team name" maxlength="30" autocomplete="off"><button id="tsave">Save current team</button></div>
   <div class="row"><select id="tsel"></select><button id="tload">Load</button><button id="tdel">Delete</button></div>
   <div class="muted" id="tmsg" style="font-size:.85rem;margin-top:6px"></div>
 </div>
-
-<div class="row" id="tabs"><button class="chip sel" data-v="rec">Record</button><button class="chip" data-v="box">Box score</button><button class="chip" data-v="gms">Games</button></div>
-
+<div class="row" id="tabs"><button class="chip sel" data-v="rec">Record</button><button class="chip" data-v="box">Box score</button></div>
 <div id="vrec">
-  <div class="card">
-    <div class="row" style="margin-bottom:8px">
-      <input id="name" placeholder="Player name or #" maxlength="30" autocomplete="off">
-      <button class="primary" id="add">Add player</button>
-    </div>
-    <div class="row" id="chips"></div>
+<div class="card">
+  <div class="row" style="margin-bottom:8px">
+    <input id="name" placeholder="Player name or #" maxlength="30" autocomplete="off">
+    <button class="primary" id="add">Add player</button>
   </div>
-  <div class="card" id="pad">
-    <div class="bar"><h2 id="who" style="margin:0">Select a player</h2><button id="undo">↩ Undo</button></div>
-    <div class="grid" id="btns"></div>
-  </div>
+  <div class="row" id="chips"></div>
+</div>
+
+<div class="card" id="pad">
+  <div class="bar"><h2 id="who" style="margin:0">Select a player</h2><button id="undo">↩ Undo</button></div>
+  <div class="grid" id="btns"></div>
+</div>
 </div>
 
 <div class="card" id="boxcard" hidden>
   <div class="bar"><h2 style="margin:0">Box score</h2><button id="reset">Reset stats</button></div>
   <div class="scroll"><table id="tbl"></table></div>
-  <div id="xhost"></div>
-</div>
-
-<div id="vgms" hidden>
-  <div class="card">
-    <div class="bar"><h2 style="margin:0">Games</h2><button class="primary" id="ng">＋ New game</button></div>
-    <div class="muted" id="gmsg" style="font-size:.85rem;margin-bottom:4px"></div>
-    <div id="glist"></div>
-  </div>
-  <div class="card" id="gview" hidden>
-    <div class="bar"><h2 id="gvt" style="margin:0"></h2><button id="greopen">Reopen to edit</button></div>
-    <div class="scroll"><table id="gtbl"></table></div>
-    <div id="gx"></div>
+  <div id="exp" hidden>
+    <div class="row" style="margin-top:12px"><button class="primary" id="xr">Export report</button><button id="xc">Export stats (CSV)</button><button id="xj">Export data (JSON)</button></div>
+    <div class="muted" id="msg" style="margin-top:8px;font-size:.85rem"></div>
   </div>
 </div>
 </main>
@@ -98,35 +80,12 @@ const ACTIONS=[
  ['stl','Steal',{stl:1},'neu'],['blk','Block',{blk:1},'neu'],['to','Turnover',{to:1},'bad'],['pf','Foul',{pf:1},'bad']
 ];
 const KEYS=['fgm','fga','tpm','tpa','ftm','fta','oreb','dreb','ast','stl','blk','to','pf'];
-let S={players:[],stats:{},log:[],sel:null,game:{opp:'',date:''},games:[]};
-let VG=null,DL=null,armed=null;
+let S={players:[],stats:{},log:[],sel:null};
 const $=id=>document.getElementById(id);
+function load(){try{const d=localStorage.getItem('bbstats');if(d){const p=JSON.parse(d);if(p&&p.players)S=p}}catch(e){}}
+function save(){try{localStorage.setItem('bbstats',JSON.stringify(S))}catch(e){}}
 const blank=()=>Object.fromEntries(KEYS.map(k=>[k,0]));
 const pts=s=>(s.fgm-s.tpm)*2+s.tpm*3+s.ftm;
-const pct=(m,a)=>a?Math.round(m/a*100)+'%':'–';
-const stamp=()=>new Date().toISOString().slice(0,10);
-const copy=o=>JSON.parse(JSON.stringify(o));
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const csvq=t=>{t=String(t);if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
-function fmtDate(d){const p=(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:(d||'')}
-function load(){try{const d=localStorage.getItem('bbstats');if(d){const p=JSON.parse(d);if(p&&p.players)S=Object.assign(S,p)}}catch(e){}}
-function save(){try{localStorage.setItem('bbstats',JSON.stringify(S))}catch(e){}}
-const cur=()=>({players:S.players,stats:S.stats,opp:S.game.opp||'',date:S.game.date||''});
-function tot(g){const T=blank();g.players.forEach(p=>KEYS.forEach(k=>T[k]+=g.stats[p.id][k]));return T}
-const gpts=g=>pts(tot(g));
-const touched=g=>g.opp.trim()||g.date||g.players.some(p=>KEYS.some(k=>g.stats[p.id][k]>0));
-const label=g=>(g.opp.trim()?'vs '+g.opp.trim():'Game')+(g.date?' · '+fmtDate(g.date):'');
-function archive(c){return{id:'g'+Date.now()+Math.floor(Math.random()*999),opp:c.opp,date:c.date,players:copy(c.players),stats:copy(c.stats)}}
-function title(){const g=cur(),o=g.opp.trim();$('ttl').textContent='🏀 '+(o?'vs '+o:'Stat Tracker')+(g.date?' · '+fmtDate(g.date):'')}
-function syncGame(){$('opp').value=S.game.opp||'';$('gdate').value=S.game.date||'';title()}
-function twice(key,btn,msg,fn){
-  if(armed&&armed.key===key){clearTimeout(armed.t);btn.textContent=btn.dataset.o;armed=null;fn();return}
-  if(armed){clearTimeout(armed.t);armed.btn.textContent=armed.btn.dataset.o;armed=null}
-  btn.dataset.o=btn.textContent;btn.textContent=msg;
-  armed={key,btn,t:setTimeout(()=>{btn.textContent=btn.dataset.o;armed=null},3500)};
-}
-
-/* ---------- recording ---------- */
 function addPlayer(){
   const n=$('name').value.trim();if(!n)return;
   const id='p'+Date.now()+Math.floor(Math.random()*999);
@@ -136,116 +95,27 @@ function apply(pid,key,sign){
   const a=ACTIONS.find(x=>x[0]===key)[2];
   for(const k in a)S.stats[pid][k]=Math.max(0,S.stats[pid][k]+a[k]*sign);
 }
-function tap(key){if(!S.sel)return;apply(S.sel,key,1);S.log.push([S.sel,key]);save();render()}
-function undo(){const l=S.log.pop();if(!l)return;if(S.stats[l[0]])apply(l[0],l[1],-1);save();render()}
+function tap(key){
+  if(!S.sel)return;
+  apply(S.sel,key,1);S.log.push([S.sel,key]);save();render();
+}
+function undo(){
+  const l=S.log.pop();if(!l)return;
+  if(S.stats[l[0]])apply(l[0],l[1],-1);save();render();
+}
 function removePlayer(id){
   S.players=S.players.filter(p=>p.id!==id);delete S.stats[id];
   S.log=S.log.filter(l=>l[0]!==id);
   if(S.sel===id)S.sel=S.players.length?S.players[0].id:null;
   save();render();
 }
-
-/* ---------- tables ---------- */
-function sh(m,a){return '<td>'+m+'-'+a+'<br><small class="muted">'+pct(m,a)+'</small></td>'}
-function row(n,s){
-  return '<tr><td>'+n+'</td><td><b>'+pts(s)+'</b></td>'+sh(s.fgm,s.fga)+sh(s.tpm,s.tpa)+sh(s.ftm,s.fta)+'<td>'+(s.oreb+s.dreb)+'</td><td>'+s.ast+'</td><td>'+s.stl+'</td><td>'+s.blk+'</td><td>'+s.to+'</td><td>'+s.pf+'</td>';
+let armed=null;
+function twice(key,btn,msg,fn){
+  if(armed&&armed.key===key){clearTimeout(armed.t);btn.textContent=btn.dataset.o;armed=null;fn();return}
+  if(armed){clearTimeout(armed.t);armed.btn.textContent=armed.btn.dataset.o;armed=null}
+  btn.dataset.o=btn.textContent;btn.textContent=msg;
+  armed={key,btn,t:setTimeout(()=>{btn.textContent=btn.dataset.o;armed=null},3500)};
 }
-function table(g,rm){
-  let h='<thead><tr><th>Player</th><th>PTS</th><th>FG</th><th>3P</th><th>FT</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>PF</th>'+(rm?'<th></th>':'')+'</tr></thead><tbody>';
-  g.players.forEach(p=>{h+=row(esc(p.name),g.stats[p.id])+(rm?'<td><button class="x" data-rm="'+p.id+'" aria-label="Remove">✕</button></td>':'')+'</tr>'});
-  h+='</tbody>';
-  if(g.players.length)h+='<tfoot>'+row('Team',tot(g))+(rm?'<td></td>':'')+'</tr></tfoot>';
-  return h;
-}
-
-/* ---------- exports ---------- */
-function csvText(g){
-  const line=(n,s)=>[csvq(n),pts(s),s.fgm,s.fga,pct(s.fgm,s.fga),s.tpm,s.tpa,pct(s.tpm,s.tpa),s.ftm,s.fta,pct(s.ftm,s.fta),s.oreb,s.dreb,s.oreb+s.dreb,s.ast,s.stl,s.blk,s.to,s.pf];
-  const r=[['Player','PTS','FGM','FGA','FG%','3PM','3PA','3P%','FTM','FTA','FT%','OREB','DREB','REB','AST','STL','BLK','TO','PF']];
-  g.players.forEach(p=>r.push(line(p.name,g.stats[p.id])));r.push(line('Team',tot(g)));
-  return r.map(x=>x.join(',')).join('\n');
-}
-function reportHtml(g){
-  const o=g.opp.trim(),rt=o?'Game Report: vs '+o:'Basketball Game Report';
-  const rows=(n,s)=>'<tr><td>'+n+'</td><td><b>'+pts(s)+'</b></td><td>'+s.fgm+'-'+s.fga+' ('+pct(s.fgm,s.fga)+')</td><td>'+s.tpm+'-'+s.tpa+' ('+pct(s.tpm,s.tpa)+')</td><td>'+s.ftm+'-'+s.fta+' ('+pct(s.ftm,s.fta)+')</td><td>'+(s.oreb+s.dreb)+'</td><td>'+s.ast+'</td><td>'+s.stl+'</td><td>'+s.blk+'</td><td>'+s.to+'</td><td>'+s.pf+'</td></tr>';
-  const lead=[['Points',pts],['Rebounds',s=>s.oreb+s.dreb],['Assists',s=>s.ast],['Steals',s=>s.stl],['Blocks',s=>s.blk]].map(([l,f])=>{
-    let best=0,names=[];g.players.forEach(p=>{const v=f(g.stats[p.id]);if(v>best){best=v;names=[p.name]}else if(v===best&&v>0)names.push(p.name)});
-    return best>0?'<li><b>'+l+':</b> '+names.map(esc).join(', ')+' ('+best+')</li>':'';
-  }).join('');
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Game Report</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1d1d1b}h1{margin-bottom:0}.d{color:#6b6a66;margin-top:4px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{padding:7px 6px;border-bottom:1px solid #dcdad3;text-align:center}th:first-child,td:first-child{text-align:left}tfoot td{font-weight:700;border-top:2px solid #1d1d1b}th{background:#f1efe8}@media print{body{margin:0}}</style></head><body><h1>'+esc(rt)+'</h1><p class="d">'+(g.date?'Game date: '+fmtDate(g.date)+' · ':'')+'Generated '+stamp()+'</p><h2>Box score</h2><table><thead><tr><th>Player</th><th>PTS</th><th>FG</th><th>3P</th><th>FT</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>PF</th></tr></thead><tbody>'+g.players.map(p=>rows(esc(p.name),g.stats[p.id])).join('')+'</tbody><tfoot>'+rows('Team',tot(g))+'</tfoot></table>'+(lead?'<h2>Leaders</h2><ul>'+lead+'</ul>':'')+'</body></html>';
-}
-function reportText(g){
-  const o=g.opp.trim();
-  const ln=(n,s)=>'| '+n+' | '+pts(s)+' | '+s.fgm+'-'+s.fga+' ('+pct(s.fgm,s.fga)+') | '+s.tpm+'-'+s.tpa+' ('+pct(s.tpm,s.tpa)+') | '+s.ftm+'-'+s.fta+' ('+pct(s.ftm,s.fta)+') | '+(s.oreb+s.dreb)+' | '+s.ast+' | '+s.stl+' | '+s.blk+' | '+s.to+' | '+s.pf+' |';
-  return ['Game Report'+(o?': vs '+o:'')+(g.date?' ('+fmtDate(g.date)+')':''),'','| Player | PTS | FG | 3P | FT | REB | AST | STL | BLK | TO | PF |','|---|---|---|---|---|---|---|---|---|---|---|'].concat(g.players.map(p=>ln(p.name,g.stats[p.id])),[ln('Team',tot(g))]).join('\n');
-}
-function fn(base,ext,g){
-  const s=g.opp.trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase();
-  return base+(s?'-vs-'+s:'')+'-'+(g.date||stamp())+'.'+ext;
-}
-function mkExport(host,getG){
-  host.innerHTML='<div class="row" style="margin-top:12px"><button class="primary">Export report</button><button>Export stats (CSV)</button><button>Export data (JSON)</button></div><div class="xo"></div><div class="muted xm" style="margin-top:8px;font-size:.85rem"></div>';
-  const [br,bc,bj]=host.querySelectorAll('button'),xo=host.querySelector('.xo'),xm=host.querySelector('.xm');
-  const run=async(name,data,alt)=>{
-    xm.textContent='';
-    if(!DL){
-      xo.innerHTML='<textarea readonly rows="8" style="width:100%;margin-top:8px;font:12px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)"></textarea><button style="margin-top:6px">Copy to clipboard</button>';
-      const ta=xo.querySelector('textarea');ta.value=alt||data;
-      xo.querySelector('button').onclick=async()=>{ta.select();let ok=false;try{await navigator.clipboard.writeText(ta.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}xm.textContent=ok?'Copied. Paste it into a note, email or spreadsheet.':'Select the text above and copy it manually.'};
-      xm.textContent='File downloads aren’t available in this view, so copy the text above instead.';return;
-    }
-    try{await DL.save({filename:name,data});xm.textContent='Export ready.'}
-    catch(e){if(e&&e.code==='declined')return;xm.textContent='Couldn’t save the file ('+((e&&e.code)||'unavailable')+').'}
-  };
-  br.onclick=()=>{const g=getG();if(g.players.length)run(fn('basketball-report','html',g),reportHtml(g),reportText(g))};
-  bc.onclick=()=>{const g=getG();if(g.players.length)run(fn('basketball-stats','csv',g),csvText(g))};
-  bj.onclick=()=>{const g=getG();if(g.players.length)run(fn('basketball-data','json',g),JSON.stringify({opponent:g.opp.trim(),gameDate:g.date,exported:stamp(),players:g.players.map(p=>({name:p.name,stats:g.stats[p.id]}))},null,2))};
-}
-
-/* ---------- games ---------- */
-function newGame(){
-  const c=cur(),m=$('gmsg');
-  if(!touched(c)){m.textContent='The current game is empty, so there’s nothing to save yet.';$('teams').hidden=false;return}
-  S.games.push(archive(c));
-  S.players.forEach(p=>S.stats[p.id]=blank());S.log=[];S.game={opp:'',date:''};
-  VG=null;syncGame();save();render();view('rec');
-  $('teams').hidden=false;$('opp').focus();
-}
-function reopen(id){
-  const g=S.games.find(x=>x.id===id);if(!g)return;
-  const c=cur();
-  S.games=S.games.filter(x=>x.id!==id);
-  if(touched(c))S.games.push(archive(c));
-  S.players=copy(g.players);S.stats=copy(g.stats);S.log=[];S.game={opp:g.opp,date:g.date};
-  S.sel=S.players.length?S.players[0].id:null;VG=null;
-  syncGame();save();render();view('rec');
-}
-function renderGames(){
-  const L=$('glist');L.innerHTML='';
-  const B=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);return b};
-  const add=(txt,sub,btns)=>{
-    const d=document.createElement('div');d.className='grow';
-    d.innerHTML='<div><b></b><div class="muted" style="font-size:.8rem"></div></div><div class="row"></div>';
-    d.querySelector('b').textContent=txt;d.querySelector('.muted').textContent=sub;
-    btns.forEach(b=>d.lastChild.appendChild(b));L.appendChild(d);
-  };
-  const c=cur();
-  add('Current: '+label(c),gpts(c)+' pts · '+c.players.length+' players',[B('Open',()=>view('rec'))]);
-  S.games.slice().reverse().forEach(g=>add(label(g),gpts(g)+' pts · '+g.players.length+' players',[
-    B('View',()=>{VG=g.id;renderGames()}),
-    B('Delete',b=>twice('gd'+g.id,b,'Tap again',()=>{S.games=S.games.filter(x=>x.id!==g.id);if(VG===g.id)VG=null;save();renderGames()}))
-  ]));
-  if(!S.games.length){const n=document.createElement('div');n.className='muted';n.style.cssText='font-size:.85rem;padding-top:8px';n.textContent='Past games appear here when you tap “New game”.';L.appendChild(n)}
-  const g=S.games.find(x=>x.id===VG);
-  $('gview').hidden=!g;
-  if(g){
-    $('gvt').textContent=label(g);$('gtbl').innerHTML=table(g,false);
-    mkExport($('gx'),()=>S.games.find(x=>x.id===VG)||g);
-    $('greopen').onclick=()=>reopen(g.id);
-  }
-}
-
-/* ---------- render ---------- */
 function render(){
   if(armed){clearTimeout(armed.t);armed=null}
   $('chips').innerHTML='';
@@ -257,8 +127,7 @@ function render(){
     $('chips').appendChild(b);
   });
   const sp=S.players.find(p=>p.id===S.sel);
-  const w=$('who');w.textContent=sp?('Recording for: '+sp.name):'Select a player';
-  if(sp){const s=S.stats[sp.id],x=document.createElement('div');x.className='muted';x.style.cssText='font-weight:400;font-size:.8rem';x.textContent='FG '+s.fgm+'-'+s.fga+' ('+pct(s.fgm,s.fga)+') · 3P '+s.tpm+'-'+s.tpa+' ('+pct(s.tpm,s.tpa)+') · FT '+s.ftm+'-'+s.fta+' ('+pct(s.ftm,s.fta)+')';w.appendChild(x)}
+  $('who').textContent=sp?('Recording for: '+sp.name):'Select a player';
   $('btns').innerHTML='';
   ACTIONS.forEach(a=>{
     const b=document.createElement('button');
@@ -268,21 +137,60 @@ function render(){
     b.innerHTML=a[1]+'<span class="cnt">'+(sp?c:'–')+'</span>';
     b.onclick=()=>tap(a[0]);$('btns').appendChild(b);
   });
-  $('tbl').innerHTML=table(cur(),true);
+  const T=blank();
+  let h='<thead><tr><th>Player</th><th>PTS</th><th>FG</th><th>3P</th><th>FT</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>PF</th><th></th></tr></thead><tbody>';
+  S.players.forEach(p=>{
+    const s=S.stats[p.id];KEYS.forEach(k=>T[k]+=s[k]);
+    h+=row(esc(p.name),s)+'<td><button class="x" data-rm="'+p.id+'" aria-label="Remove">✕</button></td></tr>';
+  });
+  h+='</tbody>';
+  if(S.players.length)h+='<tfoot>'+row('Team',T)+'<td></td></tr></tfoot>';
+  $('tbl').innerHTML=h;
   $('tbl').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>twice('rm'+b.dataset.rm,b,'Remove?',()=>removePlayer(b.dataset.rm)));
-  if(!$('vgms').hidden)renderGames();
 }
-function view(v){
-  $('vrec').hidden=v!=='rec';$('boxcard').hidden=v!=='box';$('vgms').hidden=v!=='gms';
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));
-  if(v==='gms'){$('gmsg').textContent='';renderGames()}
+function row(n,s){
+  return '<tr><td>'+n+'</td><td><b>'+pts(s)+'</b></td><td>'+s.fgm+'-'+s.fga+'</td><td>'+s.tpm+'-'+s.tpa+'</td><td>'+s.ftm+'-'+s.fta+'</td><td>'+(s.oreb+s.dreb)+'</td><td>'+s.ast+'</td><td>'+s.stl+'</td><td>'+s.blk+'</td><td>'+s.to+'</td><td>'+s.pf+'</td>';
 }
-
-/* ---------- teams ---------- */
+function esc(t){return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+$('add').onclick=addPlayer;
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer()});
+$('undo').onclick=undo;
+$('reset').onclick=()=>twice('reset',$('reset'),'Tap again to reset',()=>{S.players.forEach(p=>S.stats[p.id]=blank());S.log=[];S.game={opp:'',date:''};$('opp').value='';$('gdate').value='';title();save();render()});
+const pct=(m,a)=>a?Math.round(m/a*100)+'%':'–';
+const stamp=()=>new Date().toISOString().slice(0,10);
+const csvq=t=>{t=String(t);if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+function totals(){const T=blank();S.players.forEach(p=>KEYS.forEach(k=>T[k]+=S.stats[p.id][k]));return T}
+function csvText(){
+  const r=[['Player','PTS','FGM','FGA','FG%','3PM','3PA','3P%','FTM','FTA','FT%','OREB','DREB','REB','AST','STL','BLK','TO','PF']];
+  const line=(n,s)=>[csvq(n),pts(s),s.fgm,s.fga,pct(s.fgm,s.fga),s.tpm,s.tpa,pct(s.tpm,s.tpa),s.ftm,s.fta,pct(s.ftm,s.fta),s.oreb,s.dreb,s.oreb+s.dreb,s.ast,s.stl,s.blk,s.to,s.pf];
+  S.players.forEach(p=>r.push(line(p.name,S.stats[p.id])));
+  r.push(line('Team',totals()));
+  return r.map(x=>x.join(',')).join('\n');
+}
+function reportHtml(){
+  const g=gm(),rt=g.opp.trim()?'Game Report: vs '+g.opp.trim():'Basketball Game Report';
+  const rows=(n,s)=>'<tr><td>'+n+'</td><td><b>'+pts(s)+'</b></td><td>'+s.fgm+'-'+s.fga+' ('+pct(s.fgm,s.fga)+')</td><td>'+s.tpm+'-'+s.tpa+' ('+pct(s.tpm,s.tpa)+')</td><td>'+s.ftm+'-'+s.fta+' ('+pct(s.ftm,s.fta)+')</td><td>'+(s.oreb+s.dreb)+'</td><td>'+s.ast+'</td><td>'+s.stl+'</td><td>'+s.blk+'</td><td>'+s.to+'</td><td>'+s.pf+'</td></tr>';
+  const lead=[['Points',pts],['Rebounds',s=>s.oreb+s.dreb],['Assists',s=>s.ast],['Steals',s=>s.stl],['Blocks',s=>s.blk]].map(([l,f])=>{
+    let best=0,names=[];S.players.forEach(p=>{const v=f(S.stats[p.id]);if(v>best){best=v;names=[p.name]}else if(v===best&&v>0)names.push(p.name)});
+    return best>0?'<li><b>'+l+':</b> '+names.map(esc).join(', ')+' ('+best+')</li>':'';
+  }).join('');
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Game Report</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1d1d1b}h1{margin-bottom:0}.d{color:#6b6a66;margin-top:4px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{padding:7px 6px;border-bottom:1px solid #dcdad3;text-align:center}th:first-child,td:first-child{text-align:left}tfoot td{font-weight:700;border-top:2px solid #1d1d1b}th{background:#f1efe8}@media print{body{margin:0}}</style></head><body><h1>'+esc(rt)+'</h1><p class="d">'+(g.date?'Game date: '+fmtDate(g.date)+' · ':'')+'Generated '+stamp()+'</p><h2>Box score</h2><table><thead><tr><th>Player</th><th>PTS</th><th>FG</th><th>3P</th><th>FT</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>PF</th></tr></thead><tbody>'+S.players.map(p=>rows(esc(p.name),S.stats[p.id])).join('')+'</tbody><tfoot>'+rows('Team',totals())+'</tfoot></table>'+(lead?'<h2>Leaders</h2><ul>'+lead+'</ul>':'')+'</body></html>';
+}
+async function out(name,data){
+  const m=$('msg');m.textContent='';
+  try{await DL.save({filename:name,data});m.textContent='Export ready.'}
+  catch(e){if(e&&e.code==='declined')return;m.textContent='Couldn’t save the file ('+((e&&e.code)||'unavailable')+').'}
+}
+let DL=null;
+$('xr').onclick=()=>S.players.length&&out(fn('basketball-report','html'),reportHtml());
+$('xc').onclick=()=>S.players.length&&out(fn('basketball-stats','csv'),csvText());
+$('xj').onclick=()=>S.players.length&&out(fn('basketball-data','json'),JSON.stringify({opponent:gm().opp.trim(),gameDate:gm().date,exported:stamp(),players:S.players.map(p=>({name:p.name,stats:S.stats[p.id]}))},null,2));
+(async()=>{try{DL=window.claude?await window.claude.use('downloads'):null}catch(e){DL=null}if(DL)$('exp').hidden=false})();
 function getTeams(){try{return JSON.parse(localStorage.getItem('bbteams'))||{}}catch(e){return {}}}
 function putTeams(t){try{localStorage.setItem('bbteams',JSON.stringify(t))}catch(e){tmsg('Couldn’t save in this browser.')}}
 function tmsg(t){$('tmsg').textContent=t}
 function fillTeams(sel){const t=getTeams(),n=Object.keys(t).sort();$('tsel').innerHTML=n.length?n.map(k=>'<option>'+esc(k)+'</option>').join(''):'<option value="">No saved teams</option>';if(sel&&t[sel])$('tsel').value=sel}
+$('tm').onclick=()=>{$('teams').hidden=!$('teams').hidden};
 $('tsave').onclick=()=>{
   const name=$('tname').value.trim();
   if(!name)return tmsg('Enter a team name first.');
@@ -294,10 +202,9 @@ $('tload').onclick=()=>{
   const key=$('tsel').value,list=getTeams()[key];
   if(!list)return tmsg('Pick a saved team to load.');
   const go=()=>{
-    S.players=[];S.stats={};S.log=[];
-    list.forEach((n,i)=>{const id='p'+Date.now()+'_'+i;S.players.push({id,name:n});S.stats[id]=blank()});
-    S.sel=S.players.length?S.players[0].id:null;$('tname').value=key;save();render();tmsg('Loaded “'+key+'”.');
-  };
+  S.players=[];S.stats={};S.log=[];
+  list.forEach((n,i)=>{const id='p'+Date.now()+'_'+i;S.players.push({id,name:n});S.stats[id]=blank()});
+  S.sel=S.players.length?S.players[0].id:null;$('tname').value=key;save();render();tmsg('Loaded “'+key+'”.');};
   if(S.players.length)twice('load',$('tload'),'Replace? Tap again',go);else go();
 };
 $('tdel').onclick=()=>{
@@ -305,20 +212,16 @@ $('tdel').onclick=()=>{
   if(!t[key])return;
   twice('del',$('tdel'),'Tap again to delete',()=>{delete t[key];putTeams(t);fillTeams();tmsg('Deleted.')});
 };
-
-/* ---------- wiring ---------- */
-$('tm').onclick=()=>{$('teams').hidden=!$('teams').hidden};
-$('add').onclick=addPlayer;
-$('name').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer()});
-$('undo').onclick=undo;
-$('ng').onclick=newGame;$('ng2').onclick=newGame;
-$('reset').onclick=()=>twice('reset',$('reset'),'Tap again to reset',()=>{S.players.forEach(p=>S.stats[p.id]=blank());S.log=[];S.game={opp:'',date:''};syncGame();save();render()});
-$('opp').oninput=()=>{S.game.opp=$('opp').value;save();title()};
-$('gdate').oninput=()=>{S.game.date=$('gdate').value;save();title()};
+function gm(){return S.game||(S.game={opp:'',date:''})}
+function fmtDate(d){const p=(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d}
+function title(){const g=gm(),o=g.opp.trim();$('ttl').textContent='🏀 '+(o?'vs '+o:'Stat Tracker')+(g.date?' · '+fmtDate(g.date):'')}
+function fn(base,ext){const g=gm(),s=g.opp.trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase();return base+(s?'-vs-'+s:'')+'-'+(g.date||stamp())+'.'+ext}
+$('opp').oninput=()=>{gm().opp=$('opp').value;save();title()};
+$('gdate').oninput=()=>{gm().date=$('gdate').value;save();title()};
+function view(v){$('vrec').hidden=v!=='rec';$('boxcard').hidden=v!=='box';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v))}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>view(b.dataset.v));
-load();fillTeams();syncGame();render();
-mkExport($('xhost'),cur);
-(async()=>{try{DL=window.claude?await window.claude.use('downloads'):null}catch(e){DL=null}})();
+load();fillTeams();render();
+$('opp').value=gm().opp;$('gdate').value=gm().date;title();
 </script>
 </body>
 </html>
